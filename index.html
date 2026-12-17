@@ -212,6 +212,7 @@ header{display:block}
 <div class="subnav"><nav>
     <button id="t-drill" aria-current="true">Drill</button>
     <button id="t-missed">Missed <span id="mcount"></span></button>
+    <button id="t-saved">Memorized <span id="scount"></span></button>
     <button id="t-list">Word list</button>
   </nav></div>
 
@@ -245,6 +246,8 @@ header{display:block}
 </section>
 
 <section id="v-missed" class="hide"></section>
+
+<section id="v-saved" class="hide"></section>
 
 <section id="v-list" class="hide">
   <h2>All words</h2>
@@ -5336,6 +5339,38 @@ function conjugate(v,tense){
   return cells;
 }
 return {TENSES,conjugate};})();</script>
+<script>/* Memorized lists: a finished round can be saved as a named list (kept in the drill's progress state, so it syncs to the account), then re-tested later from the Memorized tab. */
+window.SavedLists=function(o){
+  /* o: {el, count, getS, save, esc, BYK, label, sublabel, start(items,listId), nouns} */
+  const esc=o.esc,S=()=>o.getS();
+  const L=()=>{const s=S();if(!Array.isArray(s.lists))s.lists=[];return s.lists};
+  const live=l=>l.keys.filter(k=>o.BYK[k]);
+  const day=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+  function count(){const n=L().length;if(o.count)o.count.textContent=n?'('+n+')':''}
+  function render(){
+    const ls=L().slice().sort((a,b)=>b.t-a.t);
+    o.el.innerHTML=`<h2>Memorized lists</h2><p class="note">${ls.length?'Each list is a round you marked as memorized. Re-test one to check it is still there; the last score is kept.':'Nothing here yet. At the end of a round, press <b>Save as memorized list</b> to keep that round’s '+esc(o.nouns)+' here for re-testing later.'}</p><div id="sl-box"></div><ul class="list">${ls.map(l=>{const ks=live(l),last=l.tests&&l.tests.length?l.tests[l.tests.length-1]:null;
+      return `<li data-id="${esc(l.id)}"><span><span class="la">${esc(l.name)}</span><br><small>${ks.length} ${esc(ks.length===1?o.noun:o.nouns)} · saved ${day(l.t)}${last?' · last re-test '+last.pct+'% on '+day(last.t):' · not re-tested yet'}</small><br><small class="sl-words">${esc(ks.slice(0,8).map(k=>o.label(o.BYK[k])).join(' · '))}${ks.length>8?' …':''}</small></span><span class="row" style="margin:0;flex-wrap:nowrap"><button class="btn red sl-test" type="button">Re-test</button><button class="btn ghost sl-del" type="button" aria-label="Delete ${esc(l.name)}">Delete</button></span></li>`}).join('')}</ul>`;
+    o.el.querySelectorAll('.sl-test').forEach(b=>b.addEventListener('click',()=>{const l=L().find(x=>x.id===b.closest('li').dataset.id);const ks=l?live(l):[];if(ks.length)o.start(ks.map(k=>o.BYK[k]),l.id)}));
+    o.el.querySelectorAll('.sl-del').forEach(b=>b.addEventListener('click',()=>{const id=b.closest('li').dataset.id,l=L().find(x=>x.id===id);if(!l)return;
+      const box=o.el.querySelector('#sl-box');box.innerHTML=`<div class="confirm"><p>Delete the list “${esc(l.name)}”? The ${esc(o.nouns)} stay in the drill; only the saved list goes.</p><div class="row"><button class="btn red" type="button" id="sl-y">Delete</button><button class="btn ghost" type="button" id="sl-n">Keep</button></div></div>`;
+      box.querySelector('#sl-y').addEventListener('click',()=>{const s=S();s.lists=L().filter(x=>x.id!==id);o.save();render();count()});box.querySelector('#sl-n').addEventListener('click',()=>{box.innerHTML=''})}));
+  }
+  /* call from the round-end screen: el = container to append into */
+  function offer(el,keys,pct,listId){
+    keys=keys.filter(k=>o.BYK[k]);if(!keys.length)return;
+    const div=document.createElement('div');div.className='sl-offer';el.appendChild(div);
+    const l=listId&&L().find(x=>x.id===listId);
+    if(l){l.tests=(l.tests||[]).concat([{t:Date.now(),pct}]).slice(-20);o.save();div.innerHTML=`<p class="note">Re-test of “${esc(l.name)}” recorded: ${pct}%.</p>`;return}
+    const n=L().length+1,def=`List ${n} · ${day(Date.now())}`;
+    div.innerHTML=`<div class="row" style="align-items:center"><input type="text" class="sl-name" aria-label="List name" value="${esc(def)}" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore="true" style="flex:1;min-width:10em"><button class="btn ghost" type="button">Save as memorized list</button></div>`;
+    div.querySelector('button').addEventListener('click',()=>{const name=(div.querySelector('input').value.trim()||def).slice(0,80);
+      const s=S();s.lists=L().concat([{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,keys,t:Date.now(),pct,tests:[]}]);o.save();count();
+      div.innerHTML=`<p class="note">Saved “${esc(name)}” with ${keys.length} ${esc(keys.length===1?o.noun:o.nouns)}. Find it under <b>Memorized</b> to re-test.</p>`});
+  }
+  return {render,offer,count};
+};
+</script>
 <script>
 {
 /* [nominative, genitive, gender, English, verse, psalm]  "/" separates accepted variants; gender "mf" accepts either */
@@ -5360,15 +5395,16 @@ try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.missed)S=d}catc
 let ref=null,writing=false,again=false,timer=0,inRound=false;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ref){clearTimeout(timer);flush()}});
 const syncNote=t=>{$('sync').textContent=t};
-function save(){S.round=(inRound&&R)?{q:Q.map(w=>w.k),total:R.total,done:R.done,tries:R.tries,firstWrong:R.firstWrong}:null;S.t=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(ref){clearTimeout(timer);timer=setTimeout(flush,1200)}renderCount()}
+function save(){S.round=(inRound&&R)?{q:Q.map(w=>w.k),total:R.total,done:R.done,tries:R.tries,firstWrong:R.firstWrong,listId:R.listId||null}:null;S.t=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(ref){clearTimeout(timer);timer=setTimeout(flush,1200)}renderCount()}
 async function flush(){if(!ref)return;if(writing){again=true;return}writing=true;try{await ref.set({t:S.t,state:JSON.parse(JSON.stringify(S))});syncNote('Progress saved to your account; it follows across devices.')}catch(e){syncNote('Progress is kept in this browser only.')}writing=false;if(again){again=false;flush()}}
-(async()=>{try{if(!window.claude||!claude.use)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const r=db.doc('data/users/'+id+'/progress');const snap=await r.get();ref=r;if(snap.exists){const d=snap.data();if(d&&d.state&&d.t>S.t){S=JSON.parse(JSON.stringify(d.state));try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}renderCount();renderSetup();if(!inRound)resume();if(!$('v-missed').classList.contains('hide'))renderMissed()}else if(S.t>(d&&d.t||0))flush()}else if(S.t)flush();syncNote('Progress saved to your account; it follows across devices.')}catch(e){}})();
+(async()=>{try{if(!window.claude||!claude.use)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const r=db.doc('data/users/'+id+'/progress');const snap=await r.get();ref=r;if(snap.exists){const d=snap.data();if(d&&d.state&&d.t>S.t){S=JSON.parse(JSON.stringify(d.state));try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}renderCount();renderSetup();if(!inRound)resume();if(!$('v-missed').classList.contains('hide'))renderMissed();if(!$('v-saved').classList.contains('hide'))SL.render()}else if(S.t>(d&&d.t||0))flush()}else if(S.t)flush();syncNote('Progress saved to your account; it follows across devices.')}catch(e){}})();
 
 /* ---------- tabs ---------- */
-const views={drill:'v-drill',missed:'v-missed',list:'v-list'};
-function tab(name){for(const n in views){$(views[n]).classList.toggle('hide',n!==name);$('t-'+n).setAttribute('aria-current',n===name)}if(name==='missed')renderMissed();if(name==='list')renderList()}
+const views={drill:'v-drill',missed:'v-missed',saved:'v-saved',list:'v-list'};
+function tab(name){for(const n in views){$(views[n]).classList.toggle('hide',n!==name);$('t-'+n).setAttribute('aria-current',n===name)}if(name==='missed')renderMissed();if(name==='saved')SL.render();if(name==='list')renderList()}
 for(const n in views)$('t-'+n).addEventListener('click',()=>tab(n));
-function renderCount(){const n=Object.keys(S.missed).length;$('mcount').textContent=n?'('+n+')':''}
+const SL=window.SavedLists({el:$('v-saved'),count:$('scount'),getS:()=>S,save:()=>save(),esc,BYK,label:w=>first(w.nom)+', '+first(w.gen)+', '+gAbbr(w.g),noun:'word',nouns:'words',start:(l,id)=>start(l,id)});
+function renderCount(){const n=Object.keys(S.missed).length;$('mcount').textContent=n?'('+n+')':'';SL.count()}
 
 /* ---------- setup ---------- */
 let choice='r20';
@@ -5392,12 +5428,12 @@ let Q=[],R=null,cur=null,last=null;
 function resume(){
   const r=S.round;if(!r||!Array.isArray(r.q))return;
   const q=r.q.map(k=>BYK[k]).filter(Boolean);if(!q.length){S.round=null;return}
-  R={total:r.total||q.length,done:r.done||0,tries:r.tries||{},firstWrong:(r.firstWrong||[]).filter(k=>BYK[k])};Q=q;inRound=true;
+  R={total:r.total||q.length,done:r.done||0,tries:r.tries||{},firstWrong:(r.firstWrong||[]).filter(k=>BYK[k]),listId:r.listId||null};Q=q;inRound=true;
   $('setup').classList.add('hide');$('done').classList.add('hide');$('play').classList.remove('hide');
   tab('drill');next();
 }
-function start(list){
-  R={total:list.length,done:0,tries:{},firstWrong:[]};
+function start(list,listId){
+  R={total:list.length,done:0,tries:{},firstWrong:[],listId:listId||null};
   Q=shuffle(list.slice());inRound=true;save();
   $('setup').classList.add('hide');$('done').classList.add('hide');$('play').classList.remove('hide');
   tab('drill');next();
@@ -5496,7 +5532,8 @@ function finish(early){
   const pct=seen?Math.round(100*(seen-wrong.length)/seen):0;
   $('play').classList.add('hide');
   $('done').classList.remove('hide');
-  $('done').innerHTML=`<h2>${early?'Round ended':'Round complete'}</h2><div class="big">${pct}%</div><p>right on the first try · ${seen-wrong.length} of ${seen} words</p>${wrong.length?`<p class="note">Missed this round:</p><ul class="list">${wrong.map(w=>`<li><span class="la">${esc(first(w.nom))}, ${esc(first(w.gen))}, ${gAbbr(w.g)}</span><small>${esc(w.en)}</small></li>`).join('')}</ul>`:'<p class="note">No misses this round.</p>'}<div class="row">${wrong.length?'<button class="btn red" id="again">Drill these again</button>':''}<button class="btn ${wrong.length?'ghost':'red'}" id="newr">New round</button></div>`;
+  $('done').innerHTML=`<h2>${early?'Round ended':'Round complete'}</h2><div class="big">${pct}%</div><p>right on the first try · ${seen-wrong.length} of ${seen} words</p>${wrong.length?`<p class="note">Missed this round:</p><ul class="list">${wrong.map(w=>`<li><span class="la">${esc(first(w.nom))}, ${esc(first(w.gen))}, ${gAbbr(w.g)}</span><small>${esc(w.en)}</small></li>`).join('')}</ul>`:'<p class="note">No misses this round.</p>'}<div id="sloffer"></div><div class="row">${wrong.length?'<button class="btn red" id="again">Drill these again</button>':''}<button class="btn ${wrong.length?'ghost':'red'}" id="newr">New round</button></div>`;
+  SL.offer($('sloffer'),Object.keys(R.tries),pct,R.listId);
   const ag=$('again');if(ag)ag.addEventListener('click',()=>start(wrong));
   $('newr').addEventListener('click',()=>{$('done').classList.add('hide');$('setup').classList.remove('hide');renderSetup()});
 }
@@ -5750,7 +5787,7 @@ window.makeDrill=function(cfg){
   const items=cfg.items,BYK=Object.fromEntries(items.map(i=>[i.k,i]));
   const N=cfg.noun||'item',NS=cfg.nouns||N+'s';
   const sizes=cfg.sizes||[10,20];
-  root.innerHTML=`<div class="subnav"><nav><button id="t-drill" aria-current="true">Drill</button><button id="t-missed">Missed <span id="mcount"></span></button>${cfg.listView?'<button id="t-list">'+esc(cfg.listView.label)+'</button>':''}</nav></div>
+  root.innerHTML=`<div class="subnav"><nav><button id="t-drill" aria-current="true">Drill</button><button id="t-missed">Missed <span id="mcount"></span></button><button id="t-saved">Memorized <span id="scount"></span></button>${cfg.listView?'<button id="t-list">'+esc(cfg.listView.label)+'</button>':''}</nav></div>
   <section id="v-drill">
     <div id="setup"><h2>Start a round</h2><p class="note">${cfg.intro}</p>
       ${(cfg.filters||[]).map(f=>`<h3>${esc(f.label)} <span style="font-weight:400">(tap any combination)</span></h3><div class="chips" data-f="${f.id}"></div>`).join('')}
@@ -5769,6 +5806,7 @@ window.makeDrill=function(cfg){
     <div id="done" class="hide"></div>
   </section>
   <section id="v-missed" class="hide"></section>
+  <section id="v-saved" class="hide"></section>
   ${cfg.listView?'<section id="v-list" class="hide"></section>':''}
   <p id="sync" class="syncnote">Progress is kept in this browser.</p>`;
 
@@ -5777,16 +5815,17 @@ window.makeDrill=function(cfg){
   try{const d=JSON.parse(localStorage.getItem(cfg.key)||'null');if(d&&d.missed)S=Object.assign(S,d)}catch(e){}
   let ref=null,writing=false,again=false,timer=0,inRound=false,Q=[],R=null,cur=null,last=null;
   const syncNote=t=>{$('sync').textContent=t};
-  function save(){S.round=(inRound&&R)?{q:Q.map(w=>w.k),total:R.total,done:R.done,tries:R.tries,firstWrong:R.firstWrong}:null;S.t=Date.now();try{localStorage.setItem(cfg.key,JSON.stringify(S))}catch(e){}if(ref){clearTimeout(timer);timer=setTimeout(flush,1200)}renderCount()}
+  function save(){S.round=(inRound&&R)?{q:Q.map(w=>w.k),total:R.total,done:R.done,tries:R.tries,firstWrong:R.firstWrong,listId:R.listId||null}:null;S.t=Date.now();try{localStorage.setItem(cfg.key,JSON.stringify(S))}catch(e){}if(ref){clearTimeout(timer);timer=setTimeout(flush,1200)}renderCount()}
   async function flush(){if(!ref)return;if(writing){again=true;return}writing=true;try{await ref.set({t:S.t,state:JSON.parse(JSON.stringify(S))});syncNote('Progress saved to your account; it follows across devices.')}catch(e){syncNote('Progress is kept in this browser only.')}writing=false;if(again){again=false;flush()}}
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&ref){clearTimeout(timer);flush()}});
-  (async()=>{try{if(!window.claude||!claude.use)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const r=db.doc('data/users/'+id+'/'+cfg.doc);const snap=await r.get();ref=r;if(snap.exists){const d=snap.data();if(d&&d.state&&d.t>S.t){S=Object.assign(S,JSON.parse(JSON.stringify(d.state)));try{localStorage.setItem(cfg.key,JSON.stringify(S))}catch(e){}renderCount();renderSetup();if(!inRound)resume();if(!$('v-missed').classList.contains('hide'))renderMissed()}else if(S.t>(d&&d.t||0))flush()}else if(S.t)flush();syncNote('Progress saved to your account; it follows across devices.')}catch(e){}})();
+  (async()=>{try{if(!window.claude||!claude.use)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const r=db.doc('data/users/'+id+'/'+cfg.doc);const snap=await r.get();ref=r;if(snap.exists){const d=snap.data();if(d&&d.state&&d.t>S.t){S=Object.assign(S,JSON.parse(JSON.stringify(d.state)));try{localStorage.setItem(cfg.key,JSON.stringify(S))}catch(e){}renderCount();renderSetup();if(!inRound)resume();if(!$('v-missed').classList.contains('hide'))renderMissed();if(!$('v-saved').classList.contains('hide'))SL.render()}else if(S.t>(d&&d.t||0))flush()}else if(S.t)flush();syncNote('Progress saved to your account; it follows across devices.')}catch(e){}})();
 
   /* tabs */
-  const views=['drill','missed'].concat(cfg.listView?['list']:[]);
-  function tab(n){for(const v of views){$('v-'+v).classList.toggle('hide',v!==n);$('t-'+v).setAttribute('aria-current',v===n)}if(n==='missed')renderMissed();if(n==='list')cfg.listView.render($('v-list'),esc)}
+  const views=['drill','missed','saved'].concat(cfg.listView?['list']:[]);
+  function tab(n){for(const v of views){$('v-'+v).classList.toggle('hide',v!==n);$('t-'+v).setAttribute('aria-current',v===n)}if(n==='missed')renderMissed();if(n==='saved')SL.render();if(n==='list')cfg.listView.render($('v-list'),esc)}
   for(const v of views)$('t-'+v).addEventListener('click',()=>tab(v));
-  function renderCount(){const n=Object.keys(S.missed).filter(k=>BYK[k]).length;$('mcount').textContent=n?'('+n+')':''}
+  function renderCount(){const n=Object.keys(S.missed).filter(k=>BYK[k]).length;$('mcount').textContent=n?'('+n+')':'';SL.count()}
+  const SL=window.SavedLists({el:$('v-saved'),count:$('scount'),getS:()=>S,save:()=>save(),esc,BYK,label:w=>cfg.label(w),noun:N,nouns:NS,start:(l,id)=>start(l,id)});
 
   /* setup */
   let choice='r'+sizes[0];
@@ -5814,9 +5853,9 @@ window.makeDrill=function(cfg){
 
   /* round */
   function show(){$('setup').classList.add('hide');$('done').classList.add('hide');$('play').classList.remove('hide');tab('drill');next()}
-  function start(list){R={total:list.length,done:0,tries:{},firstWrong:[]};Q=shuffle(list.slice());inRound=true;save();show()}
+  function start(list,listId){R={total:list.length,done:0,tries:{},firstWrong:[],listId:listId||null};Q=shuffle(list.slice());inRound=true;save();show()}
   function resume(){const r=S.round;if(!r||!Array.isArray(r.q))return;const q=r.q.map(k=>BYK[k]).filter(Boolean);if(!q.length){S.round=null;return}
-    R={total:r.total||q.length,done:r.done||0,tries:r.tries||{},firstWrong:(r.firstWrong||[]).filter(k=>BYK[k])};Q=q;inRound=true;show()}
+    R={total:r.total||q.length,done:r.done||0,tries:r.tries||{},firstWrong:(r.firstWrong||[]).filter(k=>BYK[k]),listId:r.listId||null};Q=q;inRound=true;show()}
   let F=[];
   function next(){
     if(!Q.length){finish();return}
@@ -5898,7 +5937,8 @@ window.makeDrill=function(cfg){
     const seen=Object.keys(R.tries).length,wrong=R.firstWrong.map(k=>BYK[k]).filter(Boolean);
     const pct=seen?Math.round(100*(seen-wrong.length)/seen):0;
     $('play').classList.add('hide');$('done').classList.remove('hide');
-    $('done').innerHTML=`<h2>${early?'Round ended':'Round complete'}</h2><div class="big">${pct}%</div><p>right on the first try · ${seen-wrong.length} of ${seen} ${NS}</p>${wrong.length?`<p class="note">Missed this round:</p><ul class="list">${wrong.map(w=>`<li><span class="la">${esc(cfg.label(w))}</span><small>${esc(cfg.sublabel(w))}</small></li>`).join('')}</ul>`:'<p class="note">No misses this round.</p>'}<div class="row">${wrong.length?'<button class="btn red" id="again">Drill these again</button>':''}<button class="btn ${wrong.length?'ghost':'red'}" id="newr">New round</button></div>`;
+    $('done').innerHTML=`<h2>${early?'Round ended':'Round complete'}</h2><div class="big">${pct}%</div><p>right on the first try · ${seen-wrong.length} of ${seen} ${NS}</p>${wrong.length?`<p class="note">Missed this round:</p><ul class="list">${wrong.map(w=>`<li><span class="la">${esc(cfg.label(w))}</span><small>${esc(cfg.sublabel(w))}</small></li>`).join('')}</ul>`:'<p class="note">No misses this round.</p>'}<div id="sloffer"></div><div class="row">${wrong.length?'<button class="btn red" id="again">Drill these again</button>':''}<button class="btn ${wrong.length?'ghost':'red'}" id="newr">New round</button></div>`;
+    SL.offer($('sloffer'),Object.keys(R.tries),pct,R.listId);
     const ag=$('again');if(ag)ag.addEventListener('click',()=>start(wrong));
     $('newr').addEventListener('click',()=>{$('done').classList.add('hide');$('setup').classList.remove('hide');renderSetup()});
   }
@@ -6038,7 +6078,7 @@ makeDrill({keys:['ä','ö','ü','ß','Ä','Ö','Ü'],ok:'Richtig.',root:'app-dev
            {id:'pos',label:'Word types',options:POS.map(([p,l])=>({v:p,label:l,test:it=>it.pos===p}))},
            {id:'oc',label:'Verb object case',counts:false,options:Object.keys(OC).map(c=>({v:c,label:OC[c],test:it=>vc(it)===c}))},
            {id:'topic',label:'Noun topics',counts:false,options:TOPICS.map(t=>({v:t,label:t,test:it=>it.pos!=='noun'||it.topic===t}))}],
-  prompt:(it,esc)=>`<p class="lemma">${esc(it.en)}</p><div class="dcl"><em>${esc(it.pos)}</em>${it.topic?' · '+esc(it.topic):''}</div>`,
+  prompt:(it,esc)=>`<p class="lemma">${esc(it.en)}</p><div class="dcl"><em>${esc(it.pos)}</em>${it.topic&&!/^word families/.test(it.topic)?' · '+esc(it.topic):''}</div>`,
   gridCols:it=>vc(it)?'minmax(0,1.6fr) minmax(0,1fr)':'minmax(0,1fr)',
   fields:it=>it.pos==='noun'?[{id:'w',label:'Article + noun',accept:[it.a+' '+it.w],show:it.a+' '+it.w}]:[{id:'w',label:it.pos==='verb'?'Infinitive':'German',accept:it.alts||[it.w],show:it.w}].concat(vc(it)?[{id:'c',label:'Case: akk, dat or both',accept:OACC[vc(it)],show:OC[vc(it)]}]:[]),
   alt:(it,vals,norm)=>{const n=norm(vals.w);if(!n)return null;const mine=new Set(gWords(it.en));const o=VOC.find(o=>o!==it&&(norm(o.w)===n||(o.a&&norm(o.a+o.w)===n))&&gWords(o.en).some(x=>mine.has(x)));
