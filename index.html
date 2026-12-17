@@ -126,6 +126,20 @@ header{display:block}
 .authbox input{width:100%;font:16px/1.2 "Source Sans 3",system-ui,sans-serif;padding:10px;min-height:46px;border:1px solid var(--line);border-bottom:2px solid var(--ink);border-radius:4px 4px 0 0;background:var(--panel);color:var(--ink)}
 .autherr{min-height:1.3em;color:var(--red);font-size:14px;margin:10px 0 0}
 .authlinks{font-size:14px;margin:12px 0 0}.authlinks a{color:var(--red)}
+.tr-en{font:400 clamp(22px,5vw,28px)/1.3 "EB Garamond",Georgia,serif;margin:2px 0 4px;text-wrap:pretty}
+.tr-in{display:block;width:100%;margin-top:4px;font:17px/1.45 "Source Serif 4",Georgia,serif;padding:10px;border:1px solid var(--line);border-bottom:2px solid var(--ink);border-radius:4px 4px 0 0;background:var(--panel);color:var(--ink);resize:vertical}
+.tr-in:disabled{opacity:1;background:transparent}
+.tr-in:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#tr-lab{margin-top:18px}.tr-hint{margin:10px 0 0}
+.tr-cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
+.tr-cmp h3{margin-top:8px}
+.tr-mine{font:17px/1.5 "Source Serif 4",Georgia,serif;margin:6px 0}
+.tr-vers{margin:6px 0;padding-left:1.3em;font:17px/1.5 "Source Serif 4",Georgia,serif}.tr-vers li{margin-bottom:8px}.tr-vers li small{font:13px "Source Sans 3",system-ui,sans-serif;color:var(--soft)}
+.tr-vers li.best{color:var(--ink)}.tr-vers li:not(.best){color:var(--soft)}
+mark.extra{background:none;color:var(--red);font-weight:600}
+mark.miss{background:none;color:inherit;font-weight:600;text-decoration:underline 2px var(--ok);text-underline-offset:3px}
+.tr-legend{margin-top:4px}ul.list li small.tr-was{color:var(--red);white-space:normal}
+@media(max-width:600px){.tr-cmp{grid-template-columns:minmax(0,1fr);gap:4px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -208,7 +222,7 @@ header{display:block}
 <body>
 <div class="wrap">
 <header><h1 id="h1"><b>P</b>salter Latin</h1><p class="tagline" id="tagline"></p></header>
-<div class="modes" role="tablist"><button id="m-la" data-mode="la">Latin <small>Psalter</small></button><button id="m-de" data-mode="de">Deutsch <small>German</small></button></div><div class="suite" data-mode="la"><button id="s-vocab">Vocabulary<small>English → noun, genitive, gender</small></button><button id="s-decl">Declensions<small>noun → every case form</small></button><button id="s-adj">Adjectives<small>English → m., f., n. forms</small></button><button id="s-pp">Principal parts<small>English → a verb’s four parts</small></button><button id="s-conj">Conjugations<small>verb + tense → six persons</small></button><button id="s-parse">Parsing<small>noun form → case and number</small></button></div><div class="suite" data-mode="de"><button id="s-devocab">Vocabulary<small>English → German, with der/die/das</small></button><button id="s-depres">Present tense<small>verb → ich, du, er … forms</small></button><button id="s-deforms">Verb forms<small>present, past, participle, haben/sein</small></button><button id="s-deart">Articles & cases<small>der / kein / mein in four cases</small></button><button id="s-deadj">Adjective endings<small>einem alten Mann …</small></button><button id="s-devp">Verbs + prepositions<small>warten auf + Akk …</small></button><button id="s-deprep">Prepositions<small>which case each one takes</small></button></div><div id="app-vocab" class="app hide">
+<div class="modes" role="tablist"><button id="m-la" data-mode="la">Latin <small>Psalter</small></button><button id="m-de" data-mode="de">Deutsch <small>German</small></button></div><div class="suite" data-mode="la"><button id="s-vocab">Vocabulary<small>English → noun, genitive, gender</small></button><button id="s-decl">Declensions<small>noun → every case form</small></button><button id="s-adj">Adjectives<small>English → m., f., n. forms</small></button><button id="s-pp">Principal parts<small>English → a verb’s four parts</small></button><button id="s-conj">Conjugations<small>verb + tense → six persons</small></button><button id="s-parse">Parsing<small>noun form → case and number</small></button></div><div class="suite" data-mode="de"><button id="s-devocab">Vocabulary<small>English → German, with der/die/das</small></button><button id="s-depres">Present tense<small>verb → ich, du, er … forms</small></button><button id="s-deforms">Verb forms<small>present, past, participle, haben/sein</small></button><button id="s-deart">Articles & cases<small>der / kein / mein in four cases</small></button><button id="s-deadj">Adjective endings<small>einem alten Mann …</small></button><button id="s-devp">Verbs + prepositions<small>warten auf + Akk …</small></button><button id="s-deprep">Prepositions<small>which case each one takes</small></button><button id="s-detrans">Translation<small>English sentences → German</small></button></div><div id="app-vocab" class="app hide">
 <div class="subnav"><nav>
     <button id="t-drill" aria-current="true">Drill</button>
     <button id="t-missed">Missed <span id="mcount"></span></button>
@@ -287,11 +301,11 @@ header{display:block}
 
 <section id="v-missed" class="hide"></section>
 <p id="sync">Progress is kept in this browser.</p>
-</div><div id="app-adj" class="app hide"></div><div id="app-pp" class="app hide"></div><div id="app-conj" class="app hide"></div><div id="app-parse" class="app hide"></div><div id="app-devocab" class="app hide"></div><div id="app-depres" class="app hide"></div><div id="app-deforms" class="app hide"></div><div id="app-deart" class="app hide"></div><div id="app-deadj" class="app hide"></div><div id="app-devp" class="app hide"></div><div id="app-deprep" class="app hide"></div>
+</div><div id="app-adj" class="app hide"></div><div id="app-pp" class="app hide"></div><div id="app-conj" class="app hide"></div><div id="app-parse" class="app hide"></div><div id="app-devocab" class="app hide"></div><div id="app-depres" class="app hide"></div><div id="app-deforms" class="app hide"></div><div id="app-deart" class="app hide"></div><div id="app-deadj" class="app hide"></div><div id="app-devp" class="app hide"></div><div id="app-deprep" class="app hide"></div><div id="app-detrans" class="app hide"></div>
 </div>
 <script>{
-const LA=["vocab", "decl", "adj", "pp", "conj", "parse"],DE=["devocab", "depres", "deforms", "deart", "deadj", "devp", "deprep"],apps=LA.concat(DE);
-const TITLE={la:['P','salter Latin','Latin from the psalms of the Roman Breviary: 993 nouns, 495 verbs, 265 adjectives.'],de:['D','eutsch','German vocabulary and grammar: 3076 words (1899 nouns with der, die, das) and six grammar drills.']};
+const LA=["vocab", "decl", "adj", "pp", "conj", "parse"],DE=["devocab", "depres", "deforms", "deart", "deadj", "devp", "deprep", "detrans"],apps=LA.concat(DE);
+const TITLE={la:['P','salter Latin','Latin from the psalms of the Roman Breviary: 993 nouns, 495 verbs, 265 adjectives.'],de:['D','eutsch','German vocabulary and grammar: 3076 words (1899 nouns with der, die, das), six grammar drills, and translation into German.']};
 function pick(a){if(!apps.includes(a))a='vocab';const mode=DE.includes(a)?'de':'la';
   for(const k of apps){document.getElementById('app-'+k).classList.toggle('hide',k!==a);document.getElementById('s-'+k).setAttribute('aria-current',k===a)}
   document.querySelectorAll('.suite').forEach(s=>s.classList.toggle('hide',s.dataset.mode!==mode));
@@ -6204,6 +6218,292 @@ makeDrill({keys:['ä','ö','ü','ß','Ä','Ö','Ü'],ok:'Richtig.',root:'app-dev
   label:it=>it.v+' '+it.p[0]+' + '+VPC[it.c],sublabel:it=>it.en
 });
 }
+</script>
+<script>/* English → German translation drill. One row per text:
+   [key, level (1 A2 · 2 B1 · 3 B2 · 4 C1), "s" sentence | "p" paragraph, topic, English, [accepted German versions], note].
+   Keys never change once published, so saved progress stays attached when a text is edited. */
+window.DE_TRANS=[
+["a01",1,"s","daily life","I get up at seven o'clock every morning.",["Ich stehe jeden Morgen um sieben Uhr auf.","Jeden Morgen stehe ich um sieben Uhr auf."],"aufstehen is separable: the prefix auf goes to the end."],
+["a02",1,"s","free time","We are going to the cinema tonight.",["Wir gehen heute Abend ins Kino.","Heute Abend gehen wir ins Kino."],"ins = in das: movement towards takes the accusative. German has no progressive tense."],
+["a03",1,"s","people & family","My sister lives in Berlin and works at a bank.",["Meine Schwester wohnt in Berlin und arbeitet bei einer Bank.","Meine Schwester lebt in Berlin und arbeitet bei einer Bank."],"bei + dative: bei einer Bank."],
+["a04",1,"s","daily life","Can you help me, please?",["Kannst du mir bitte helfen?","Können Sie mir bitte helfen?"],"helfen takes the dative (mir). The modal sends the infinitive to the end."],
+["a05",1,"s","daily life","I don't have a car.",["Ich habe kein Auto."],"kein negates a noun with an indefinite or no article; nicht does not."],
+["a06",1,"s","food","Yesterday we ate in a small restaurant.",["Gestern haben wir in einem kleinen Restaurant gegessen.","Wir haben gestern in einem kleinen Restaurant gegessen.","Gestern aßen wir in einem kleinen Restaurant."],"After Gestern the verb still comes second."],
+["a07",1,"s","home","The book is on the table.",["Das Buch liegt auf dem Tisch.","Das Buch ist auf dem Tisch."],"Location (wo?) takes the dative: auf dem Tisch."],
+["a08",1,"s","home","Put the book on the table.",["Leg das Buch auf den Tisch.","Lege das Buch auf den Tisch.","Legen Sie das Buch auf den Tisch."],"Movement (wohin?) takes the accusative: auf den Tisch."],
+["a09",1,"s","shopping","How much does the coffee cost?",["Wie viel kostet der Kaffee?","Was kostet der Kaffee?"],"No helper verb for questions: the verb itself comes second."],
+["a10",1,"s","people & family","My brother is older than me.",["Mein Bruder ist älter als ich."],"als + nominative: älter als ich, not als mich."],
+["a11",1,"s","food","I would like a glass of water, please.",["Ich hätte gern ein Glas Wasser, bitte.","Ich hätte gerne ein Glas Wasser, bitte.","Ich möchte bitte ein Glas Wasser.","Ich möchte ein Glas Wasser, bitte."],"No word for “of” after measures: ein Glas Wasser."],
+["a12",1,"s","travel","The train leaves at half past eight.",["Der Zug fährt um halb neun ab.","Der Zug fährt um acht Uhr dreißig ab."],"halb neun is half an hour before nine, i.e. 8:30."],
+["a13",1,"s","home","We have been living here for three years.",["Wir wohnen seit drei Jahren hier.","Wir wohnen hier seit drei Jahren.","Wir leben seit drei Jahren hier."],"seit + present tense for something still going on; dative plural Jahren."],
+["a14",1,"s","free time","Do you like to read?",["Liest du gern?","Liest du gerne?","Lesen Sie gern?","Lesen Sie gerne?"],"“Like to do” = verb + gern."],
+["a15",1,"s","daily life","I'm cold.",["Mir ist kalt."],"Feeling cold takes the dative: mir ist kalt. Ich bin kalt describes a cold personality."],
+["a16",1,"s","faith","On Sunday we go to church.",["Am Sonntag gehen wir in die Kirche.","Sonntags gehen wir in die Kirche.","Am Sonntag gehen wir zur Kirche.","Wir gehen am Sonntag in die Kirche."],"am + day of the week; sonntags = on Sundays in general."],
+["a17",1,"s","work","She has to work tomorrow.",["Sie muss morgen arbeiten."],"müssen: sie muss, with the infinitive at the end."],
+["a18",1,"s","travel","Where is the station?",["Wo ist der Bahnhof?"],"der Bahnhof = railway station."],
+["a19",1,"s","daily life","I didn't know that.",["Das wusste ich nicht.","Ich wusste das nicht.","Das habe ich nicht gewusst.","Ich habe das nicht gewusst."],"wissen is irregular: wusste, gewusst."],
+["a20",1,"s","people & family","The children are playing in the garden.",["Die Kinder spielen im Garten."],"Simple present covers “are playing”. im = in dem."],
+
+["b01",2,"s","learning","I think that German is not as difficult as people say.",["Ich finde, dass Deutsch nicht so schwer ist, wie man sagt.","Ich glaube, dass Deutsch nicht so schwierig ist, wie man sagt.","Ich denke, dass Deutsch nicht so schwer ist, wie man sagt.","Ich finde, Deutsch ist nicht so schwer, wie man sagt."],"dass sends the verb to the end; “people say” = man sagt."],
+["b02",2,"s","free time","If the weather is nice tomorrow, we will go hiking.",["Wenn das Wetter morgen schön ist, gehen wir wandern.","Wenn morgen schönes Wetter ist, gehen wir wandern.","Wenn das Wetter morgen schön ist, werden wir wandern gehen."],"After a wenn clause the main verb comes first. The present often stands for the future."],
+["b03",2,"s","free time","I'm looking forward to the holidays.",["Ich freue mich auf die Ferien.","Ich freue mich auf den Urlaub."],"sich freuen auf + accusative = look forward to; über = be glad about."],
+["b04",2,"s","daily life","He asked me whether I had time.",["Er hat mich gefragt, ob ich Zeit habe.","Er hat mich gefragt, ob ich Zeit hätte.","Er fragte mich, ob ich Zeit hätte.","Er fragte mich, ob ich Zeit habe."],"ob = whether, in indirect yes/no questions; fragen takes the accusative (mich)."],
+["b05",2,"s","people & family","The man who lives next door is a doctor.",["Der Mann, der nebenan wohnt, ist Arzt.","Der Mann, der neben uns wohnt, ist Arzt."],"No article before a profession: ist Arzt."],
+["b06",2,"s","learning","I have been learning German for two years because I want to read Goethe.",["Ich lerne seit zwei Jahren Deutsch, weil ich Goethe lesen will.","Ich lerne seit zwei Jahren Deutsch, weil ich Goethe lesen möchte.","Seit zwei Jahren lerne ich Deutsch, weil ich Goethe lesen will."],"weil sends the verb to the very end: lesen will."],
+["b07",2,"s","travel","We should have left earlier.",["Wir hätten früher losfahren sollen.","Wir hätten früher gehen sollen.","Wir hätten früher aufbrechen sollen."],"hätte + infinitive + modal infinitive (double infinitive) at the end."],
+["b08",2,"s","free time","Although it was raining, we went for a walk.",["Obwohl es geregnet hat, sind wir spazieren gegangen.","Obwohl es regnete, gingen wir spazieren.","Obwohl es geregnet hat, haben wir einen Spaziergang gemacht."],"gehen forms its perfect with sein."],
+["b09",2,"s","people & family","The letter was written by my grandmother.",["Der Brief wurde von meiner Großmutter geschrieben.","Der Brief ist von meiner Großmutter geschrieben worden.","Der Brief wurde von meiner Oma geschrieben."],"Passive: werden + participle; the agent takes von + dative."],
+["b10",2,"s","shopping","I forgot to buy milk.",["Ich habe vergessen, Milch zu kaufen.","Ich habe vergessen, Milch einzukaufen."],"zu + infinitive; with a separable verb, zu goes inside: einzukaufen."],
+["b11",2,"s","travel","Could you tell me where the post office is?",["Könnten Sie mir sagen, wo die Post ist?","Können Sie mir sagen, wo die Post ist?","Könntest du mir sagen, wo die Post ist?"],"Indirect question: the verb goes to the end (wo die Post ist)."],
+["b12",2,"s","learning","The more I practise, the better I speak.",["Je mehr ich übe, desto besser spreche ich.","Je mehr ich übe, umso besser spreche ich."],"je + verb last, desto/umso + verb second."],
+["b13",2,"s","learning","I'm interested in history.",["Ich interessiere mich für Geschichte."],"sich interessieren für + accusative."],
+["b14",2,"s","people & family","When I was a child, I lived in the country.",["Als ich ein Kind war, habe ich auf dem Land gewohnt.","Als ich ein Kind war, wohnte ich auf dem Land.","Als ich ein Kind war, lebte ich auf dem Land.","Als Kind habe ich auf dem Land gewohnt.","Als Kind wohnte ich auf dem Land."],"als for one period in the past; wenn for repeated events."],
+["b15",2,"s","travel","We have to get off at the next stop.",["Wir müssen an der nächsten Haltestelle aussteigen."],"aussteigen = get off; an der Haltestelle (dative, location)."],
+["b16",2,"s","people & family","She is the woman whose son I met yesterday.",["Sie ist die Frau, deren Sohn ich gestern getroffen habe.","Sie ist die Frau, deren Sohn ich gestern kennengelernt habe.","Das ist die Frau, deren Sohn ich gestern getroffen habe."],"deren = whose, for a feminine or plural owner."],
+["b17",2,"s","free time","Instead of watching television, he reads a book.",["Statt fernzusehen, liest er ein Buch.","Anstatt fernzusehen, liest er ein Buch."],"(an)statt … zu; zu goes inside separable fernsehen."],
+["b18",2,"s","daily life","I have been waiting for you for an hour.",["Ich warte seit einer Stunde auf dich.","Ich warte schon seit einer Stunde auf dich.","Ich warte schon eine Stunde auf dich.","Ich warte seit einer Stunde auf Sie."],"warten auf + accusative; seit + present tense."],
+["b19",2,"s","faith","The church was built in the twelfth century.",["Die Kirche wurde im zwölften Jahrhundert gebaut.","Die Kirche wurde im 12. Jahrhundert gebaut.","Die Kirche wurde im zwölften Jahrhundert erbaut.","Die Kirche wurde im 12. Jahrhundert erbaut."],"im + ordinal + Jahrhundert."],
+["b20",2,"s","travel","Let's meet in front of the cathedral at noon.",["Treffen wir uns mittags vor dem Dom.","Treffen wir uns um zwölf Uhr vor dem Dom.","Treffen wir uns am Mittag vor dem Dom.","Treffen wir uns mittags vor der Kathedrale."],"“Let's …” = verb first + wir. vor + dative for location."],
+
+["c01",3,"s","daily life","If I had known that, I would have come earlier.",["Wenn ich das gewusst hätte, wäre ich früher gekommen.","Hätte ich das gewusst, wäre ich früher gekommen."],"Past subjunctive (Konjunktiv II): hätte/wäre + participle. kommen takes sein."],
+["c02",3,"s","work","The report must be finished by Friday.",["Der Bericht muss bis Freitag fertig sein.","Der Bericht muss bis Freitag fertiggestellt werden.","Der Bericht muss bis Freitag fertiggestellt sein."],"bis = by/until."],
+["c03",3,"s","society","He claims to have seen the accident.",["Er behauptet, den Unfall gesehen zu haben."],"Perfect infinitive: gesehen zu haben."],
+["c04",3,"s","free time","Despite the bad weather, the concert took place.",["Trotz des schlechten Wetters fand das Konzert statt.","Trotz des schlechten Wetters hat das Konzert stattgefunden."],"trotz + genitive: des schlechten Wetters."],
+["c05",3,"s","history","It is said that the city was founded by the Romans.",["Man sagt, dass die Stadt von den Römern gegründet wurde.","Man sagt, die Stadt sei von den Römern gegründet worden.","Es heißt, die Stadt sei von den Römern gegründet worden.","Die Stadt soll von den Römern gegründet worden sein."],"sollen can mean “is said to”; perfect passive infinitive: gegründet worden sein."],
+["c06",3,"s","daily life","The longer we waited, the more nervous I became.",["Je länger wir warteten, desto nervöser wurde ich.","Je länger wir warteten, umso nervöser wurde ich.","Je länger wir gewartet haben, desto nervöser bin ich geworden."],"je … desto with comparatives."],
+["c07",3,"s","society","She acts as if she had never heard of it.",["Sie tut so, als hätte sie nie davon gehört.","Sie tut so, als ob sie nie davon gehört hätte.","Sie tut so, als hätte sie noch nie davon gehört."],"als + verb directly after it, or als ob + verb at the end; both with Konjunktiv II."],
+["c08",3,"s","work","The problem we talked about has not yet been solved.",["Das Problem, über das wir gesprochen haben, ist noch nicht gelöst worden.","Das Problem, über das wir gesprochen haben, wurde noch nicht gelöst.","Das Problem, worüber wir gesprochen haben, ist noch nicht gelöst."],"The relative pronoun can never be left out; the preposition stands in front of it."],
+["c09",3,"s","daily life","I can't help laughing when I think about it.",["Ich muss lachen, wenn ich daran denke.","Wenn ich daran denke, muss ich lachen."],"denken an + accusative → daran."],
+["c10",3,"s","home","Not only is the flat too expensive, it is also too small.",["Die Wohnung ist nicht nur zu teuer, sondern auch zu klein."],"nicht nur … sondern auch."],
+["c11",3,"s","work","He was the first to notice the mistake.",["Er war der Erste, der den Fehler bemerkt hat.","Er war der Erste, der den Fehler bemerkte.","Er hat den Fehler als Erster bemerkt.","Er bemerkte den Fehler als Erster."],"der Erste / als Erster: capitalised as a noun."],
+["c12",3,"s","society","Whether we like it or not, we have to adapt.",["Ob es uns gefällt oder nicht, wir müssen uns anpassen.","Ob wir wollen oder nicht, wir müssen uns anpassen."],"After an ob … oder nicht clause, the main clause keeps normal word order."],
+["c13",3,"s","culture","The museum, which was closed for two years, has reopened.",["Das Museum, das zwei Jahre lang geschlossen war, hat wieder geöffnet.","Das Museum, das zwei Jahre lang geschlossen war, ist wiedereröffnet worden.","Das Museum, das zwei Jahre lang geschlossen war, wurde wiedereröffnet."],"Relative clauses are always set off by commas."],
+["c14",3,"s","free time","I'd rather stay at home than go to the party.",["Ich bleibe lieber zu Hause, als auf die Party zu gehen.","Ich würde lieber zu Hause bleiben, als auf die Party zu gehen.","Ich würde lieber zu Hause bleiben als auf die Party gehen."],"lieber … als."],
+["c15",3,"s","daily life","You needn't have brought anything.",["Du hättest nichts mitbringen müssen.","Sie hätten nichts mitbringen müssen.","Du hättest nichts mitzubringen brauchen."],"hätte + double infinitive: mitbringen müssen."],
+["c16",3,"s","free time","By the time we arrived, the film had already started.",["Als wir ankamen, hatte der Film schon angefangen.","Als wir ankamen, hatte der Film bereits begonnen.","Als wir ankamen, hatte der Film schon begonnen."],"Pluperfect for the earlier event: hatte … angefangen."],
+["c17",3,"s","learning","Many people underestimate how much time learning a language takes.",["Viele Leute unterschätzen, wie viel Zeit es braucht, eine Sprache zu lernen.","Viele Menschen unterschätzen, wie viel Zeit man braucht, um eine Sprache zu lernen.","Viele unterschätzen, wie viel Zeit das Erlernen einer Sprache kostet."],"das Erlernen = the learning (a verb used as a noun)."],
+["c18",3,"s","work","The candidate whose application impressed us most has withdrawn.",["Der Bewerber, dessen Bewerbung uns am meisten beeindruckt hat, hat abgesagt.","Der Kandidat, dessen Bewerbung uns am meisten beeindruckt hat, hat sich zurückgezogen.","Die Bewerberin, deren Bewerbung uns am meisten beeindruckt hat, hat abgesagt."],"dessen/deren follow the owner's gender, not the thing owned."],
+["c19",3,"s","society","It goes without saying that everyone is welcome.",["Es versteht sich von selbst, dass alle willkommen sind.","Es versteht sich von selbst, dass jeder willkommen ist.","Es ist selbstverständlich, dass alle willkommen sind.","Selbstverständlich sind alle willkommen."],"alle takes a plural verb, jeder a singular."],
+["c20",3,"s","faith","The monks sing the psalms seven times a day.",["Die Mönche singen die Psalmen siebenmal am Tag.","Die Mönche singen siebenmal am Tag die Psalmen.","Die Mönche singen die Psalmen siebenmal täglich."],"siebenmal is one word; “a day” = am Tag or täglich."],
+
+["d01",4,"s","politics","Had the government acted sooner, the crisis could have been avoided.",["Hätte die Regierung früher gehandelt, hätte die Krise vermieden werden können.","Wenn die Regierung früher gehandelt hätte, hätte die Krise vermieden werden können.","Wenn die Regierung früher gehandelt hätte, hätte man die Krise vermeiden können."],"Modal passive in Konjunktiv II: hätte … vermieden werden können."],
+["d02",4,"s","politics","The minister said he had not been informed of the decision.",["Der Minister sagte, er sei über die Entscheidung nicht informiert worden.","Der Minister sagte, man habe ihn über die Entscheidung nicht informiert.","Der Minister erklärte, er sei über die Entscheidung nicht informiert worden."],"Reported speech uses Konjunktiv I: er sei, man habe."],
+["d03",4,"s","history","Contrary to what many assume, the Middle Ages were not a dark age.",["Anders als viele annehmen, war das Mittelalter kein finsteres Zeitalter.","Anders als viele annehmen, war das Mittelalter keine finstere Zeit.","Im Gegensatz zu dem, was viele annehmen, war das Mittelalter kein dunkles Zeitalter."],"das Mittelalter is singular."],
+["d04",4,"s","work","The proposals to be discussed at the meeting have been sent to all members.",["Die in der Sitzung zu besprechenden Vorschläge wurden allen Mitgliedern zugeschickt.","Die Vorschläge, die in der Sitzung besprochen werden sollen, sind allen Mitgliedern zugeschickt worden.","Die Vorschläge, die in der Sitzung besprochen werden sollen, wurden an alle Mitglieder geschickt."],"zu + present participle as an adjective (die zu besprechenden Vorschläge) = which are to be discussed."],
+["d05",4,"s","politics","Regardless of how the vote turns out, the debate has been worthwhile.",["Unabhängig davon, wie die Abstimmung ausgeht, hat sich die Debatte gelohnt.","Egal, wie die Abstimmung ausgeht, die Debatte hat sich gelohnt.","Wie auch immer die Abstimmung ausgeht, die Debatte hat sich gelohnt."],"sich lohnen = be worthwhile."],
+["d06",4,"s","learning","It was not until he was forty that he began to learn Latin.",["Erst mit vierzig fing er an, Latein zu lernen.","Erst mit vierzig Jahren begann er, Latein zu lernen.","Erst als er vierzig war, begann er, Latein zu lernen."],"erst = not until / only then."],
+["d07",4,"s","faith","The more one reads Augustine, the clearer it becomes how much he shaped Western thought.",["Je mehr man Augustinus liest, desto klarer wird, wie sehr er das abendländische Denken geprägt hat.","Je mehr man Augustinus liest, umso deutlicher wird, wie stark er das westliche Denken geprägt hat."],"Augustine = Augustinus; prägen = to shape."],
+["d08",4,"s","daily life","Scarcely had we sat down when the phone rang.",["Kaum hatten wir uns hingesetzt, klingelte das Telefon.","Kaum hatten wir uns hingesetzt, da klingelte das Telefon.","Wir hatten uns kaum hingesetzt, als das Telefon klingelte."],"kaum at the start pulls the verb right after it."],
+["d09",4,"s","history","Whoever wants to understand the present must know the past.",["Wer die Gegenwart verstehen will, muss die Vergangenheit kennen.","Wer die Gegenwart verstehen will, der muss die Vergangenheit kennen."],"wer = whoever; the clause acts as the subject."],
+["d10",4,"s","politics","The measures, however well-intentioned, have hardly had any effect.",["Die Maßnahmen haben, so gut sie auch gemeint waren, kaum Wirkung gezeigt.","So gut gemeint die Maßnahmen auch waren, sie haben kaum etwas bewirkt.","Die Maßnahmen haben, so gut gemeint sie auch waren, kaum etwas bewirkt."],"so … auch = however (concessive)."],
+["d11",4,"s","politics","It remains to be seen whether the reform will succeed.",["Es bleibt abzuwarten, ob die Reform gelingt.","Es bleibt abzuwarten, ob die Reform gelingen wird.","Ob die Reform gelingt, bleibt abzuwarten."],"bleiben + zu-infinitive: es bleibt abzuwarten."],
+["d12",4,"s","learning","Had it not been for her help, I would never have finished the thesis.",["Ohne ihre Hilfe hätte ich die Arbeit nie fertiggestellt.","Ohne ihre Hilfe hätte ich die Arbeit nie abgeschlossen.","Ohne ihre Hilfe hätte ich die Abschlussarbeit nie beendet.","Ohne ihre Hilfe hätte ich die Dissertation nie abgeschlossen."],"ohne + noun replaces the whole “had it not been for” clause."],
+["d13",4,"s","culture","The translation, which is considered faithful to the original, was published posthumously.",["Die Übersetzung, die als originalgetreu gilt, wurde postum veröffentlicht.","Die als originalgetreu geltende Übersetzung wurde postum veröffentlicht.","Die Übersetzung, die als originalgetreu gilt, erschien posthum."],"gelten als = be considered; the participle phrase can stand before the noun."],
+["d14",4,"s","history","He is said to have spoken seven languages fluently.",["Er soll sieben Sprachen fließend gesprochen haben.","Er soll fließend sieben Sprachen gesprochen haben."],"sollen + perfect infinitive = is said to have."],
+["d15",4,"s","society","One would have to be naïve to believe that.",["Man müsste naiv sein, um das zu glauben.","Man müsste schon naiv sein, um das zu glauben."],"Konjunktiv II of müssen: müsste."],
+["d16",4,"s","culture","Apart from a few exceptions, the manuscripts are in good condition.",["Abgesehen von einigen Ausnahmen sind die Handschriften in gutem Zustand.","Bis auf wenige Ausnahmen sind die Handschriften gut erhalten.","Von wenigen Ausnahmen abgesehen sind die Handschriften in gutem Zustand."],"Handschrift = manuscript; in gutem Zustand (strong ending after no article)."],
+
+["ap1",1,"p","daily life","My name is Anna and I live in Munich. Every morning I take the bus to work. In the evening I often cook with my husband. At the weekend we like to go to the mountains.",["Ich heiße Anna und wohne in München. Jeden Morgen fahre ich mit dem Bus zur Arbeit. Abends koche ich oft mit meinem Mann. Am Wochenende fahren wir gern in die Berge.","Mein Name ist Anna und ich wohne in München. Jeden Morgen nehme ich den Bus zur Arbeit. Am Abend koche ich oft mit meinem Mann. Am Wochenende gehen wir gerne in die Berge."],"mit dem Bus fahren; zur Arbeit = zu der Arbeit."],
+["ap2",1,"p","shopping","Yesterday I went to the market. I bought apples, bread and cheese. The apples were very cheap, but the cheese was expensive. Then I drank a coffee with a friend.",["Gestern bin ich auf den Markt gegangen. Ich habe Äpfel, Brot und Käse gekauft. Die Äpfel waren sehr billig, aber der Käse war teuer. Dann habe ich mit einer Freundin einen Kaffee getrunken.","Gestern war ich auf dem Markt. Ich habe Äpfel, Brot und Käse gekauft. Die Äpfel waren sehr günstig, aber der Käse war teuer. Danach habe ich mit einem Freund einen Kaffee getrunken."],"gehen takes sein in the perfect; Apfel → Äpfel in the plural."],
+["ap3",1,"p","travel","We are travelling to Vienna next week. We are staying in a small hotel near the centre. I want to see the cathedral and eat cake in a café. Unfortunately my brother cannot come with us.",["Nächste Woche fahren wir nach Wien. Wir übernachten in einem kleinen Hotel in der Nähe des Zentrums. Ich will den Dom sehen und in einem Café Kuchen essen. Leider kann mein Bruder nicht mitkommen.","Wir reisen nächste Woche nach Wien. Wir wohnen in einem kleinen Hotel nahe dem Zentrum. Ich möchte den Dom besichtigen und in einem Café Kuchen essen. Leider kann mein Bruder nicht mit uns kommen."],"nach + city; in der Nähe + genitive."],
+["ap4",1,"p","people & family","My family is not large. I have one sister and no brothers. My parents live in a small village in the north. I visit them at Christmas and in the summer.",["Meine Familie ist nicht groß. Ich habe eine Schwester und keine Brüder. Meine Eltern wohnen in einem kleinen Dorf im Norden. Ich besuche sie an Weihnachten und im Sommer.","Meine Familie ist nicht sehr groß. Ich habe eine Schwester, aber keinen Bruder. Meine Eltern leben in einem kleinen Dorf im Norden. Zu Weihnachten und im Sommer besuche ich sie."],"an or zu Weihnachten; besuchen takes the accusative (sie)."],
+
+["bp1",2,"p","learning","I started learning German two years ago because I wanted to read German literature in the original. At first the grammar seemed very difficult to me, especially the cases. Now I can understand simple newspaper articles, but I still make many mistakes when I speak.",["Ich habe vor zwei Jahren angefangen, Deutsch zu lernen, weil ich deutsche Literatur im Original lesen wollte. Am Anfang kam mir die Grammatik sehr schwierig vor, besonders die Fälle. Jetzt kann ich einfache Zeitungsartikel verstehen, aber ich mache immer noch viele Fehler, wenn ich spreche.","Vor zwei Jahren habe ich begonnen, Deutsch zu lernen, weil ich deutsche Literatur im Original lesen wollte. Zuerst fand ich die Grammatik sehr schwer, vor allem die Fälle. Inzwischen verstehe ich einfache Zeitungsartikel, aber beim Sprechen mache ich noch viele Fehler."],"vor + dative = ago; vorkommen = seem (separable)."],
+["bp2",2,"p","work","Last month I changed jobs. My new office is closer to my flat, so I can walk to work. My colleagues are friendly and helped me a lot in the first weeks. The only disadvantage is that I have to start earlier.",["Letzten Monat habe ich die Stelle gewechselt. Mein neues Büro liegt näher an meiner Wohnung, deshalb kann ich zu Fuß zur Arbeit gehen. Meine Kollegen sind freundlich und haben mir in den ersten Wochen viel geholfen. Der einzige Nachteil ist, dass ich früher anfangen muss.","Im letzten Monat habe ich meinen Job gewechselt. Mein neues Büro ist näher an meiner Wohnung, also kann ich zu Fuß zur Arbeit gehen. Meine Kollegen sind nett und haben mir in den ersten Wochen sehr geholfen. Der einzige Nachteil ist, dass ich früher beginnen muss."],"deshalb/also take the verb straight after them; zu Fuß gehen = walk."],
+["bp3",2,"p","faith","In the old town there is a Gothic church that was built in the fourteenth century. Every Sunday a choir sings there during Mass. Tourists may visit the church, but they should be quiet. After the service you can climb the tower and enjoy the view over the city.",["In der Altstadt gibt es eine gotische Kirche, die im vierzehnten Jahrhundert gebaut wurde. Jeden Sonntag singt dort während der Messe ein Chor. Touristen dürfen die Kirche besichtigen, aber sie sollten leise sein. Nach dem Gottesdienst kann man auf den Turm steigen und den Blick über die Stadt genießen.","In der Altstadt steht eine gotische Kirche, die im 14. Jahrhundert erbaut wurde. Jeden Sonntag singt dort ein Chor in der Messe. Touristen dürfen die Kirche besuchen, sollten aber leise sein. Nach dem Gottesdienst kann man den Turm besteigen und die Aussicht über die Stadt genießen."],"es gibt + accusative; während + genitive; “you” in general = man."],
+["bp4",2,"p","free time","We had planned to have a picnic by the lake on Saturday. Unfortunately it rained all day, so we stayed at home. We played cards and cooked soup together. In the end it was a nice day anyway.",["Wir hatten geplant, am Samstag ein Picknick am See zu machen. Leider hat es den ganzen Tag geregnet, deshalb sind wir zu Hause geblieben. Wir haben Karten gespielt und zusammen Suppe gekocht. Am Ende war es trotzdem ein schöner Tag.","Für Samstag hatten wir ein Picknick am See geplant. Leider regnete es den ganzen Tag, also blieben wir zu Hause. Wir spielten Karten und kochten gemeinsam eine Suppe. Letztendlich war es trotzdem ein schöner Tag."],"Pluperfect for the earlier plan: hatten geplant. bleiben takes sein."],
+
+["cp1",3,"p","society","Many cities are trying to reduce car traffic in the centre. Some people welcome this, because the air becomes cleaner and the streets quieter. Others complain that shops lose customers if fewer people can drive into the city. A compromise would be to expand public transport before cars are banned.",["Viele Städte versuchen, den Autoverkehr im Zentrum zu verringern. Manche begrüßen das, weil die Luft sauberer und die Straßen ruhiger werden. Andere beklagen sich, dass die Geschäfte Kunden verlieren, wenn weniger Menschen in die Stadt fahren können. Ein Kompromiss wäre, den öffentlichen Nahverkehr auszubauen, bevor Autos verboten werden.","Viele Städte bemühen sich, den Autoverkehr in der Innenstadt zu reduzieren. Einige Menschen begrüßen dies, da die Luft sauberer wird und die Straßen leiser werden. Andere klagen, dass die Läden Kunden verlieren, wenn weniger Leute mit dem Auto in die Stadt fahren können. Ein Kompromiss bestünde darin, den öffentlichen Verkehr auszubauen, bevor man Autos verbietet."],"zu goes inside separable ausbauen: auszubauen."],
+["cp2",3,"p","history","The Berlin Wall was built in 1961 and divided the city for almost thirty years. Families were separated, and many people risked their lives to flee to the West. When the Wall fell in November 1989, thousands of people celebrated in the streets. Less than a year later Germany was reunified.",["Die Berliner Mauer wurde 1961 gebaut und teilte die Stadt fast dreißig Jahre lang. Familien wurden getrennt, und viele Menschen riskierten ihr Leben, um in den Westen zu fliehen. Als die Mauer im November 1989 fiel, feierten Tausende auf den Straßen. Weniger als ein Jahr später wurde Deutschland wiedervereinigt.","Die Berliner Mauer wurde im Jahr 1961 errichtet und teilte die Stadt fast drei Jahrzehnte lang. Familien wurden auseinandergerissen, und viele Menschen setzten ihr Leben aufs Spiel, um in den Westen zu fliehen. Als im November 1989 die Mauer fiel, feierten Tausende von Menschen auf den Straßen. Keine zwölf Monate später war Deutschland wiedervereinigt."],"A bare year takes no preposition (1961), or im Jahr 1961. um … zu = in order to."],
+["cp3",3,"p","work","Working from home has advantages and disadvantages. On the one hand, you save time because you don't have to commute. On the other hand, it is harder to separate work and private life. Many employees therefore prefer a mixture of office and home office.",["Die Arbeit von zu Hause hat Vor- und Nachteile. Einerseits spart man Zeit, weil man nicht pendeln muss. Andererseits ist es schwieriger, Arbeit und Privatleben zu trennen. Viele Angestellte bevorzugen deshalb eine Mischung aus Büro und Homeoffice.","Das Arbeiten im Homeoffice hat Vor- und Nachteile. Auf der einen Seite spart man Zeit, da man nicht zur Arbeit pendeln muss. Auf der anderen Seite fällt es schwerer, Beruf und Privatleben zu trennen. Daher ziehen viele Arbeitnehmer eine Mischung aus Büro und Homeoffice vor."],"Vor- und Nachteile: the hyphen stands for the shared -teile. vorziehen is separable."],
+["cp4",3,"p","faith","The monastery was founded in the eighth century and is still inhabited today. The monks live according to the Rule of Saint Benedict, which prescribes prayer and work. Visitors who would like to experience the daily routine can stay in the guest house for a few days. Silence is expected during meals.",["Das Kloster wurde im achten Jahrhundert gegründet und ist heute noch bewohnt. Die Mönche leben nach der Regel des heiligen Benedikt, die Gebet und Arbeit vorschreibt. Besucher, die den Tagesablauf erleben möchten, können einige Tage im Gästehaus wohnen. Während der Mahlzeiten wird Schweigen erwartet.","Das Kloster wurde im 8. Jahrhundert gegründet und wird bis heute bewohnt. Die Mönche leben nach der Benediktsregel, die Gebet und Arbeit vorschreibt. Besucher, die den Alltag im Kloster miterleben wollen, können für ein paar Tage im Gästehaus übernachten. Beim Essen wird Stillschweigen erwartet."],"leben nach = live according to; impersonal passive: es wird … erwartet."],
+
+["dp1",4,"p","learning","It is often claimed that the language we speak shapes the way we think. Although this thesis is controversial among linguists, hardly anyone would deny that learning a foreign language broadens one's horizons. Whoever has struggled with German word order will at least have learned patience.",["Es wird oft behauptet, dass die Sprache, die wir sprechen, unser Denken prägt. Obwohl diese These unter Sprachwissenschaftlern umstritten ist, würde kaum jemand bestreiten, dass das Erlernen einer Fremdsprache den Horizont erweitert. Wer sich mit der deutschen Wortstellung abgemüht hat, wird zumindest Geduld gelernt haben.","Man behauptet oft, die Sprache, die wir sprechen, bestimme die Art, wie wir denken. Auch wenn diese These unter Linguisten umstritten ist, würde wohl kaum jemand leugnen, dass das Lernen einer Fremdsprache den eigenen Horizont erweitert. Wer mit der deutschen Satzstellung gekämpft hat, hat zumindest Geduld gelernt."],"Future perfect for a likely conclusion: wird … gelernt haben."],
+["dp2",4,"p","faith","In 1522 Luther published his translation of the New Testament, which he had completed within a few weeks at the Wartburg. His aim was to translate in such a way that ordinary people could understand the text. The translation is regarded as a milestone in the development of the standard German language, even if its influence is sometimes overestimated.",["1522 veröffentlichte Luther seine Übersetzung des Neuen Testaments, die er innerhalb weniger Wochen auf der Wartburg fertiggestellt hatte. Sein Ziel war es, so zu übersetzen, dass einfache Leute den Text verstehen konnten. Die Übersetzung gilt als Meilenstein in der Entwicklung der deutschen Standardsprache, auch wenn ihr Einfluss bisweilen überschätzt wird.","Im Jahr 1522 veröffentlichte Luther seine Übersetzung des Neuen Testaments, die er binnen weniger Wochen auf der Wartburg vollendet hatte. Er wollte so übersetzen, dass das einfache Volk den Text verstehen konnte. Die Übersetzung wird als Meilenstein in der Entstehung der deutschen Schriftsprache angesehen, wenngleich ihr Einfluss mitunter überschätzt wird."],"innerhalb + genitive; gelten als / angesehen werden als = be regarded as."],
+["dp3",4,"p","politics","Experts warn that the shortage of skilled workers will intensify in the coming years. Unless more young people are trained and qualified immigrants are recruited, entire sectors could be affected. The government has announced measures, but critics consider them insufficient and complain that the bureaucratic hurdles remain too high.",["Experten warnen, dass sich der Fachkräftemangel in den kommenden Jahren verschärfen wird. Wenn nicht mehr junge Menschen ausgebildet und qualifizierte Zuwanderer angeworben werden, könnten ganze Branchen betroffen sein. Die Regierung hat Maßnahmen angekündigt, doch Kritiker halten sie für unzureichend und bemängeln, dass die bürokratischen Hürden nach wie vor zu hoch seien.","Fachleute warnen, der Fachkräftemangel werde sich in den nächsten Jahren verschärfen. Sofern nicht mehr junge Leute ausgebildet und qualifizierte Einwanderer gewonnen werden, könnten ganze Wirtschaftszweige betroffen sein. Die Regierung hat zwar Maßnahmen angekündigt, Kritiker halten diese jedoch für unzureichend und beklagen, die bürokratischen Hürden seien weiterhin zu hoch."],"halten für = consider; Konjunktiv I (seien, werde) for reported claims."],
+["dp4",4,"p","faith","For centuries, monks and nuns have prayed the entire Psalter every week. What may seem to an outsider like monotonous repetition is, for those who practise it, a form of prayer that gradually shapes one's inner life. Anyone who has once taken part in Vespers in a monastery will understand why this tradition has survived to this day.",["Seit Jahrhunderten beten Mönche und Nonnen jede Woche den gesamten Psalter. Was einem Außenstehenden wie eintönige Wiederholung erscheinen mag, ist für diejenigen, die es praktizieren, eine Form des Gebets, die das innere Leben allmählich prägt. Wer einmal in einem Kloster an der Vesper teilgenommen hat, wird verstehen, warum sich diese Tradition bis heute erhalten hat.","Mönche und Nonnen beten seit Jahrhunderten wöchentlich den ganzen Psalter. Was Außenstehenden als monotone Wiederholung vorkommen mag, ist für die, die es üben, eine Gebetsform, die nach und nach das Innenleben formt. Wer schon einmal in einem Kloster die Vesper mitgefeiert hat, versteht, warum diese Tradition bis heute überdauert hat."],"seit + present for something still going on; teilnehmen an + dative."]
+];
+</script>
+<script>/* ---------- English → German translation drill (self-graded against model answers) ---------- */
+(function(){
+const root=document.getElementById('app-detrans');if(!root||!window.DE_TRANS)return;
+const $=id=>root.querySelector('[id="'+id+'"]');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='de-trans-v1',DOC='de-translation';
+const LV={1:'A2',2:'B1',3:'B2',4:'C1'},LVN={1:'Basic (A2)',2:'Intermediate (B1)',3:'Upper intermediate (B2)',4:'Advanced (C1)'};
+const items=window.DE_TRANS.map(r=>({k:r[0],lv:r[1],t:r[2],topic:r[3],en:r[4],de:r[5],note:r[6]||''}));
+const BYK=Object.fromEntries(items.map(i=>[i.k,i]));
+const cut=(s,n)=>s.length>n?s.slice(0,n-1).replace(/\s+\S*$/,'')+' …':s;
+const FILTERS=[{id:'lv',label:'Level',options:[1,2,3,4].map(l=>({v:String(l),label:LVN[l],test:it=>it.lv===l}))},
+  {id:'t',label:'Length',options:[{v:'s',label:'Sentences',test:it=>it.t==='s'},{v:'p',label:'Paragraphs',test:it=>it.t==='p'}]}];
+const KEYS=['ä','ö','ü','ß','Ä','Ö','Ü','„','“'];
+
+root.innerHTML=`<div class="subnav"><nav><button id="t-drill" aria-current="true">Drill</button><button id="t-missed">Missed <span id="mcount"></span></button><button id="t-saved">Memorized <span id="scount"></span></button><button id="t-list">All texts</button></nav></div>
+<section id="v-drill">
+  <div id="setup"><h2>Start a round</h2><p class="note">An English sentence or paragraph is given. Type it in German, then press <b>Compare</b> (or Enter; in a paragraph, Ctrl+Enter). Your version appears next to the accepted German versions, with differences marked, and you judge it: <b>I had it right</b> or <b>I got it wrong</b>. An exact match to an accepted version counts as right by itself. Since a text can be translated many ways, a different but correct wording is yours to count as right. A wrong one comes back at the end of the round and stays on the Missed list until it is right on the first try in two later rounds.</p>
+    ${FILTERS.map(f=>`<h3>${esc(f.label)} <span style="font-weight:400">(tap any combination)</span></h3><div class="chips" data-f="${f.id}"></div>`).join('')}
+    <h3>Round</h3><div class="opts" id="opts"></div>
+    <div class="row"><button class="btn red" id="go">Begin</button></div></div>
+  <div id="play" class="hide">
+    <div class="meta"><span id="left"></span><span id="redo"></span></div>
+    <div class="bar"><i id="prog" style="width:0"></i></div>
+    <form class="card" id="card" autocomplete="off" data-form-type="other" role="presentation">
+      <div id="prompt"></div><p class="hide note tr-hint" id="hint"></p>
+      <label for="tr-in" id="tr-lab">German</label>
+      <textarea id="tr-in" class="tr-in" lang="de" rows="3" autocomplete="off" data-form-type="other" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" autocapitalize="sentences" autocorrect="off" spellcheck="false"></textarea>
+      <div class="keys" id="keys">${KEYS.map(k=>'<button type="button" class="key" data-k="'+k+'" aria-label="Insert '+k+'">'+k+'</button>').join('')}</div>
+      <div class="row" id="askrow"><button class="btn" type="submit">Compare</button><button class="btn ghost" type="button" id="dk">Don't know</button><button class="btn ghost" type="button" id="hintb">Grammar hint</button><button class="btn ghost" type="button" id="quit">End round</button></div>
+      <div id="fb"></div>
+    </form>
+  </div>
+  <div id="done" class="hide"></div>
+</section>
+<section id="v-missed" class="hide"></section>
+<section id="v-saved" class="hide"></section>
+<section id="v-list" class="hide"></section>
+<p id="sync" class="syncnote">Progress is kept in this browser.</p>`;
+
+/* ---------- state + account sync (same scheme as the other drills) ---------- */
+let S={t:0,missed:{},stats:{answered:0,perfect:0,rounds:0},round:null,filters:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.missed)S=Object.assign(S,d)}catch(e){}
+let ref=null,writing=false,again=false,timer=0,inRound=false,Q=[],R=null,cur=null,last=null;
+const syncNote=t=>{$('sync').textContent=t};
+function save(){S.round=(inRound&&R)?{q:Q.map(w=>w.k),total:R.total,done:R.done,tries:R.tries,firstWrong:R.firstWrong,listId:R.listId||null,draft:R.draft||''}:null;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(ref){clearTimeout(timer);timer=setTimeout(flush,1200)}renderCount()}
+async function flush(){if(!ref)return;if(writing){again=true;return}writing=true;try{await ref.set({t:S.t,state:JSON.parse(JSON.stringify(S))});syncNote('Progress saved to your account; it follows across devices.')}catch(e){syncNote('Progress is kept in this browser only.')}writing=false;if(again){again=false;flush()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ref){clearTimeout(timer);flush()}});
+(async()=>{try{if(!window.claude||!claude.use)return;const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const r=db.doc('data/users/'+id+'/'+DOC);const snap=await r.get();ref=r;if(snap.exists){const d=snap.data();if(d&&d.state&&d.t>S.t){S=Object.assign(S,JSON.parse(JSON.stringify(d.state)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderCount();renderSetup();if(!inRound)resume();if(!$('v-missed').classList.contains('hide'))renderMissed();if(!$('v-saved').classList.contains('hide'))SL.render()}else if(S.t>(d&&d.t||0))flush()}else if(S.t)flush();syncNote('Progress saved to your account; it follows across devices.')}catch(e){}})();
+
+/* ---------- tabs ---------- */
+const views=['drill','missed','saved','list'];
+function tab(n){for(const v of views){$('v-'+v).classList.toggle('hide',v!==n);$('t-'+v).setAttribute('aria-current',v===n)}if(n==='missed')renderMissed();if(n==='saved')SL.render();if(n==='list')renderList()}
+for(const v of views)$('t-'+v).addEventListener('click',()=>tab(v));
+function renderCount(){const n=Object.keys(S.missed).filter(k=>BYK[k]).length;$('mcount').textContent=n?'('+n+')':'';SL.count()}
+const SL=window.SavedLists({el:$('v-saved'),count:$('scount'),getS:()=>S,save:()=>save(),esc,BYK,label:w=>cut(w.en,60),noun:'text',nouns:'texts',start:(l,id)=>start(l,id)});
+
+/* ---------- setup ---------- */
+let choice='r5';
+const sel=f=>{const a=S.filters&&S.filters[f.id];return Array.isArray(a)?a.filter(v=>f.options.some(o=>o.v===v)):[]};
+const inSel=it=>FILTERS.every(f=>{const s=sel(f);return !s.length||f.options.some(o=>s.includes(o.v)&&o.test(it))});
+const pool=()=>items.filter(inSel);
+function renderSetup(){
+  for(const f of FILTERS){const s=sel(f);root.querySelector('.chips[data-f="'+f.id+'"]').innerHTML=`<button class="chip" data-v="" aria-pressed="${!s.length}">All</button>`+f.options.map(o=>`<button class="chip" data-v="${esc(o.v)}" aria-pressed="${s.includes(o.v)}">${esc(o.label)} <small>${items.filter(o.test).length}</small></button>`).join('')}
+  const p=pool().length,m=Object.keys(S.missed).filter(k=>BYK[k]&&inSel(BYK[k])).length;
+  if(choice==='missed'&&!m)choice='r5';
+  const o=[['r5','5 random texts','quick round'],['r10','10 random texts','longer round'],['all','All '+p+' texts','the whole set, shuffled'],['missed','Missed texts only',m?m+' waiting':'none yet']];
+  $('opts').innerHTML=o.map(([id,a,b])=>`<button class="opt" data-c="${id}" aria-pressed="${id===choice}" ${id==='missed'&&!m?'disabled':''}><span>${esc(a)}</span><small>${esc(b)}</small></button>`).join('');
+}
+root.querySelectorAll('.chips').forEach(box=>box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const f=FILTERS.find(x=>x.id===box.dataset.f);let s=sel(f);const v=b.dataset.v;
+  if(!v)s=[];else s=s.includes(v)?s.filter(x=>x!==v):[...s,v];if(s.length===f.options.length)s=[];S.filters=Object.assign({},S.filters,{[f.id]:s});save();renderSetup()}));
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;choice=b.dataset.c;renderSetup()});
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$('go').addEventListener('click',()=>{let list;
+  if(choice==='missed')list=Object.keys(S.missed).map(k=>BYK[k]).filter(w=>w&&inSel(w));
+  else{list=shuffle(pool());if(choice!=='all')list=list.slice(0,+choice.slice(1))}
+  if(list.length)start(list)});
+
+/* ---------- comparison ---------- */
+const toks=s=>String(s).trim().split(/\s+/).filter(Boolean);
+const key=t=>t.replace(/^[„“”"‚‘’'«»(\[–—-]+|[„“”"‚‘’'«»)\],.;:!?–—]+$/g,'');
+/* longest common subsequence of word keys: returns which positions of a and b are matched */
+function lcs(a,b){const n=a.length,m=b.length,D=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=a[i]===b[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+  const ma=new Array(n).fill(false),mb=new Array(m).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(a[i]===b[j]){ma[i]=mb[j]=true;i++;j++}else if(D[i+1][j]>=D[i][j+1])i++;else j++}
+  return {len:D[0][0],ma,mb}}
+function compare(text,it){
+  const ut=toks(text),uk=ut.map(key);
+  const res=it.de.map(d=>{const mt=toks(d),mk=mt.map(key),r=lcs(uk,mk);return {d,mt,r,score:r.len/Math.max(uk.length,mk.length,1),exact:uk.join(' ')===mk.join(' ')}});
+  let best=0;res.forEach((x,i)=>{if(x.score>res[best].score)best=i});
+  return {ut,res,best,exact:res.some(x=>x.exact)}}
+const mark=(tk,m,cls)=>tk.map((t,i)=>m[i]?esc(t):`<mark class="${cls}">${esc(t)}</mark>`).join(' ');
+
+/* ---------- round ---------- */
+function show(){$('setup').classList.add('hide');$('done').classList.add('hide');$('play').classList.remove('hide');tab('drill');next()}
+function start(list,listId){R={total:list.length,done:0,tries:{},firstWrong:[],listId:listId||null,draft:''};Q=shuffle(list.slice());inRound=true;save();show()}
+function resume(){const r=S.round;if(!r||!Array.isArray(r.q))return;const q=r.q.map(k=>BYK[k]).filter(Boolean);if(!q.length){S.round=null;return}
+  R={total:r.total||q.length,done:r.done||0,tries:r.tries||{},firstWrong:(r.firstWrong||[]).filter(k=>BYK[k]),listId:r.listId||null,draft:r.draft||''};Q=q;inRound=true;show()}
+const ta=$('tr-in');
+function next(){
+  if(!Q.length){finish();return}
+  cur=Q[0];last=null;
+  $('prompt').innerHTML=`<p class="tr-en" lang="en">${esc(cur.en)}</p><div class="dcl"><em>${LV[cur.lv]}</em> <span>· ${cur.t==='p'?'paragraph':'sentence'} · ${esc(cur.topic)}</span>${R.tries[cur.k]?' · <em>redo</em>':''}</div>`;
+  $('hint').classList.add('hide');$('hint').textContent=cur.note;$('hintb').classList.toggle('hide',!cur.note);
+  ta.rows=cur.t==='p'?7:3;ta.disabled=false;ta.value=R.draft||'';ta.classList.remove('hide');$('tr-lab').classList.remove('hide');$('keys').classList.remove('hide');
+  $('fb').innerHTML='';$('askrow').classList.remove('hide');
+  const left=Q.length,redo=new Set(Q.filter(w=>R.tries[w.k]).map(w=>w.k)).size;
+  $('left').textContent=left+' '+(left===1?'text':'texts')+' left';$('redo').textContent=redo?redo+' to redo':'';
+  $('prog').style.width=(100*R.done/R.total)+'%';
+  ta.focus();
+}
+let dT=0;ta.addEventListener('input',()=>{if(!R||last)return;R.draft=ta.value;clearTimeout(dT);dT=setTimeout(save,800)});
+ta.addEventListener('keydown',e=>{if(e.key!=='Enter'||last)return;if(e.ctrlKey||e.metaKey||(cur&&cur.t==='s'&&!e.shiftKey)){e.preventDefault();compareNow(false)}});
+const kb=$('keys');kb.addEventListener('mousedown',e=>{if(e.target.closest('.key'))e.preventDefault()});
+kb.addEventListener('click',e=>{const b=e.target.closest('.key');if(!b||ta.disabled)return;const s=ta.selectionStart??ta.value.length,t=ta.selectionEnd??ta.value.length;
+  ta.value=ta.value.slice(0,s)+b.dataset.k+ta.value.slice(t);ta.focus();try{ta.setSelectionRange(s+b.dataset.k.length,s+b.dataset.k.length)}catch(_){}ta.dispatchEvent(new Event('input',{bubbles:true}))});
+$('card').addEventListener('submit',e=>{e.preventDefault();if(!last)compareNow(false)});
+$('dk').addEventListener('click',()=>{if(!last)compareNow(true)});
+$('hintb').addEventListener('click',()=>{$('hint').classList.remove('hide');ta.focus()});
+$('quit').addEventListener('click',()=>finish(true));
+
+function compareNow(dk){
+  const text=dk?'':ta.value.trim();
+  if(!dk&&!text){compareNow(true);return}
+  const c=compare(text,cur);
+  last={k:cur.k,isFirst:!R.tries[cur.k],text,dk,graded:false};
+  ta.disabled=true;$('askrow').classList.add('hide');$('keys').classList.add('hide');$('hint').classList.add('hide');
+  const vers=c.res.map((x,i)=>`<li${i===c.best&&!dk?' class="best"':''} lang="de">${dk?esc(x.d):mark(x.mt,x.r.mb,'miss')}${i===c.best&&!dk&&c.res.length>1?' <small>closest</small>':''}</li>`).join('');
+  const mine=dk?'<p class="note">No answer given.</p>':`<p class="tr-mine" lang="de">${mark(c.ut,c.res[c.best].r.ma,'extra')}</p><p class="note">${Math.round(100*c.res[c.best].score)}% the same words, in order, as the closest version.</p>`;
+  $('fb').innerHTML=`<div class="tr-cmp"><div><h3>Your translation</h3>${mine}</div><div><h3>Accepted ${c.res.length===1?'version':'versions'}</h3><ol class="tr-vers">${vers}</ol></div></div>
+    ${dk?'':'<p class="note tr-legend"><mark class="extra">red</mark> words of yours are not in the closest version; <mark class="miss">underlined</mark> words in a version are missing from yours. A different word order or wording can still be right.</p>'}
+    ${cur.note?`<p class="dcl"><em>Note</em> <span>· ${esc(cur.note)}</span></p>`:''}
+    <div id="verdict"></div>
+    <div class="row" id="gradeRow">${(c.exact||dk)?'':'<button class="btn red" type="button" id="g-y">I had it right</button><button class="btn ghost" type="button" id="g-n">I got it wrong</button>'}</div>`;
+  if(dk){grade(false);return}
+  if(c.exact){grade(true,'Richtig. That matches an accepted version.');return}
+  const gy=$('g-y'),gn=$('g-n');
+  gy.addEventListener('click',()=>grade(true));
+  gn.addEventListener('click',()=>grade(false));
+  gy.focus();
+}
+function grade(ok,msg){
+  if(!last||last.graded)return;last.graded=true;
+  const k=last.k,isFirst=last.isFirst;
+  R.tries[k]=(R.tries[k]||0)+1;S.stats.answered++;R.draft='';
+  if(ok){if(isFirst){S.stats.perfect++;if(S.missed[k]){S.missed[k].s=(S.missed[k].s||0)+1;if(S.missed[k].s>=2)delete S.missed[k]}}Q.shift();R.done++}
+  else{if(isFirst)R.firstWrong.push(k);const prev=S.missed[k];S.missed[k]={n:(prev?prev.n:0)+1,s:0,a:last.text.slice(0,2000)};Q.shift();Q.push(cur)}
+  save();
+  let v;
+  if(ok)v=msg||(isFirst?(BYK[k]&&S.missed[k]?'Richtig. One more right first try clears it from Missed.':'Richtig.'):'Richtig. Off the redo pile for this round.');
+  else v=last.dk?'This one comes back at the end of the round.':'Counted as wrong. This one comes back at the end of the round.';
+  $('gradeRow').innerHTML='<button class="btn red" type="button" id="cont">Continue</button>';
+  $('verdict').innerHTML=`<p class="verdict ${ok?'y':'n'}">${esc(v)}</p>`;
+  const c=$('cont');c.addEventListener('click',()=>{last=null;next()});c.focus();
+}
+function finish(early){
+  inRound=false;S.stats.rounds++;save();
+  const seen=Object.keys(R.tries).length,wrong=R.firstWrong.map(k=>BYK[k]).filter(Boolean);
+  const pct=seen?Math.round(100*(seen-wrong.length)/seen):0;
+  $('play').classList.add('hide');$('done').classList.remove('hide');
+  $('done').innerHTML=`<h2>${early?'Round ended':'Round complete'}</h2><div class="big">${pct}%</div><p>right on the first try · ${seen-wrong.length} of ${seen} texts</p>${wrong.length?`<p class="note">Missed this round:</p><ul class="list">${wrong.map(w=>`<li><span class="la">${esc(cut(w.en,90))}</span><small>${LV[w.lv]}</small></li>`).join('')}</ul>`:'<p class="note">No misses this round.</p>'}<div id="sloffer"></div><div class="row">${wrong.length?'<button class="btn red" id="again">Drill these again</button>':''}<button class="btn ${wrong.length?'ghost':'red'}" id="newr">New round</button></div>`;
+  SL.offer($('sloffer'),Object.keys(R.tries),pct,R.listId);
+  const ag=$('again');if(ag)ag.addEventListener('click',()=>start(wrong));
+  $('newr').addEventListener('click',()=>{$('done').classList.add('hide');$('setup').classList.remove('hide');renderSetup()});
+}
+function renderMissed(){
+  const ks=Object.keys(S.missed).filter(k=>BYK[k]).sort((a,b)=>S.missed[b].n-S.missed[a].n);
+  $('v-missed').innerHTML=`<h2>Missed texts</h2><p class="note">${ks.length?'One leaves this list after it is right on the first try in two later rounds. Your last wrong attempt is shown under each.':'Nothing here yet. Anything missed in a round collects here.'}</p>${ks.length?`<div class="row"><button class="btn red" id="dm">Drill all ${ks.length}</button><button class="btn ghost" id="cm">Clear list</button></div><div id="cbox"></div><ul class="list">${ks.map(k=>{const w=BYK[k],m=S.missed[k];return`<li><span><span class="la">${esc(w.en)}</span><br><small lang="de">${esc(w.de[0])}</small>${m.a?`<br><small class="tr-was" lang="de">Yours: ${esc(m.a)}</small>`:''}</span><small>missed ${m.n}× · ${m.s||0}/2 to clear</small></li>`}).join('')}</ul>`:''}`;
+  const dm=$('dm');if(dm)dm.addEventListener('click',()=>start(ks.map(k=>BYK[k])));
+  const cm=$('cm');if(cm)cm.addEventListener('click',()=>{$('cbox').innerHTML='<div class="confirm"><p>Remove everything from the Missed list?</p><div class="row"><button class="btn red" id="cy">Clear</button><button class="btn ghost" id="cn">Keep</button></div></div>';$('cy').addEventListener('click',()=>{S.missed={};save();renderMissed();renderSetup()});$('cn').addEventListener('click',()=>{$('cbox').innerHTML=''})});
+}
+function renderList(){
+  const el=$('v-list');
+  el.innerHTML=`<h2>All texts</h2><p class="note">${items.length} texts: ${items.filter(i=>i.t==='s').length} sentences and ${items.filter(i=>i.t==='p').length} paragraphs. The first accepted version is shown.</p><input type="search" class="dsearch" placeholder="Search English or German" aria-label="Search texts"><table class="words stack"><thead><tr><th>English</th><th>German</th><th>Level</th></tr></thead><tbody></tbody></table>`;
+  const q=el.querySelector('input'),tb=el.querySelector('tbody');
+  const draw=()=>{const s=q.value.trim().toLowerCase();tb.innerHTML=items.filter(i=>!s||i.en.toLowerCase().includes(s)||i.de.some(d=>d.toLowerCase().includes(s))).map(i=>`<tr><td>${esc(i.en)}</td><td lang="de">${esc(i.de[0])}</td><td>${LV[i.lv]}</td></tr>`).join('')};
+  q.addEventListener('input',draw);draw();
+}
+renderSetup();renderCount();resume();
+})();
 </script>
 </body>
 </html>
