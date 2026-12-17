@@ -6070,23 +6070,28 @@ const OACC={A:['akkusativ','akk','accusative','acc','a'],D:['dativ','dat','dativ
 const OPAT={A:'jemanden / etwas',D:'jemandem',DA:'jemandem etwas'};
 const OEX={A:'The object is in the accusative.',D:'The object is in the dative.',DA:'The person is in the dative, the thing in the accusative.'};
 const vc=it=>it.pos==='verb'&&it.v?it.v.c:'';
+const PRC=Object.fromEntries(window.DE_PREPS.map(r=>[r[0],r[2]]));
+const pc=it=>it.pos==='preposition'?PRC[it.w]||'':'';
+const PRN={A:'Akkusativ',D:'Dativ',G:'Genitiv',W:'two-way (Akkusativ or Dativ)'};
+const PRS={A:'+ akk',D:'+ dat',G:'+ gen',W:'+ akk/dat'};
+const PRACC={A:OACC.A,D:OACC.D,G:['genitiv','gen','genitive','g'],W:['both','beide','wechsel','twoway','w','akkdat','datakk','akkusativdativ','dativakkusativ']};
 const POS=[['noun','nouns'],['verb','verbs'],['adjective','adjectives'],['adverb','adverbs'],['preposition','prepositions'],['conjunction','conjunctions'],['question word','question words'],['pronoun','pronouns']];
 const TOPICS=[...new Set(NOUNS.map(n=>n.topic))];
 makeDrill({keys:['ä','ö','ü','ß','Ä','Ö','Ü'],ok:'Richtig.',root:'app-devocab',key:'de-vocab-v1',doc:'de-vocab',noun:'word',nouns:'words',items:VOC,norm:dnorm,sizes:[20,40],
-  intro:'The English is given. For a noun, type its article and the noun together in one box, e.g. <i>der Hund</i>. For every other word, type the German; reflexive verbs may be typed with or without <i>sich</i>. Verbs that take an object also ask for its case: <i>akk</i> (<i>fragen</i>), <i>dat</i> (<i>helfen</i>), or <i>both</i> for a dative person plus an accusative thing (<i>jemandem etwas geben</i>). Umlauts can be typed as ae, oe, ue and ß as ss; capital letters do not matter. Intermediate (B1–B2) and Advanced (C1) are selected to start; tap Basic to add the A1–A2 words.',
+  intro:'The English is given. For a noun, type its article and the noun together in one box, e.g. <i>der Hund</i>. For every other word, type the German; reflexive verbs may be typed with or without <i>sich</i>. Prepositions ask for the case they take (<i>akk</i>, <i>dat</i>, <i>gen</i>, or <i>both</i> for two-way ones like <i>in</i>). Verbs that take an object also ask for its case: <i>akk</i> (<i>fragen</i>), <i>dat</i> (<i>helfen</i>), or <i>both</i> for a dative person plus an accusative thing (<i>jemandem etwas geben</i>). Umlauts can be typed as ae, oe, ue and ß as ss; capital letters do not matter. Intermediate (B1–B2) and Advanced (C1) are selected to start; tap Basic to add the A1–A2 words.',
   filters:[{id:'lv',label:'Level',def:['2','3'],options:[{v:'1',label:'Basic (A1–A2)',test:it=>it.lv===1},{v:'2',label:'Intermediate (B1–B2)',test:it=>it.lv===2},{v:'3',label:'Advanced (C1)',test:it=>it.lv===3}]},
            {id:'pos',label:'Word types',options:POS.map(([p,l])=>({v:p,label:l,test:it=>it.pos===p}))},
            {id:'oc',label:'Verb object case',counts:false,options:Object.keys(OC).map(c=>({v:c,label:OC[c],test:it=>vc(it)===c}))},
            {id:'topic',label:'Noun topics',counts:false,options:TOPICS.map(t=>({v:t,label:t,test:it=>it.pos!=='noun'||it.topic===t}))}],
   prompt:(it,esc)=>`<p class="lemma">${esc(it.en)}</p><div class="dcl"><em>${esc(it.pos)}</em>${it.topic&&!/^word families/.test(it.topic)?' · '+esc(it.topic):''}</div>`,
-  gridCols:it=>vc(it)?'minmax(0,1.6fr) minmax(0,1fr)':'minmax(0,1fr)',
-  fields:it=>it.pos==='noun'?[{id:'w',label:'Article + noun',accept:[it.a+' '+it.w],show:it.a+' '+it.w}]:[{id:'w',label:it.pos==='verb'?'Infinitive':'German',accept:it.alts||[it.w],show:it.w}].concat(vc(it)?[{id:'c',label:'Case: akk, dat or both',accept:OACC[vc(it)],show:OC[vc(it)]}]:[]),
+  gridCols:it=>vc(it)||pc(it)?'minmax(0,1.6fr) minmax(0,1fr)':'minmax(0,1fr)',
+  fields:it=>it.pos==='noun'?[{id:'w',label:'Article + noun',accept:[it.a+' '+it.w],show:it.a+' '+it.w}]:[{id:'w',label:it.pos==='verb'?'Infinitive':'German',accept:it.alts||[it.w],show:it.w}].concat(vc(it)?[{id:'c',label:'Case: akk, dat or both',accept:OACC[vc(it)],show:OC[vc(it)]}]:pc(it)?[{id:'c',label:'Case: akk, dat, gen or both',accept:PRACC[pc(it)],show:PRN[pc(it)]}]:[]),
   alt:(it,vals,norm)=>{const n=norm(vals.w);if(!n)return null;const mine=new Set(gWords(it.en));const o=VOC.find(o=>o!==it&&(norm(o.w)===n||(o.a&&norm(o.a+o.w)===n))&&gWords(o.en).some(x=>mine.has(x)));
     return o?(o.a?o.a+' ':'')+o.w+' also means “'+o.en+'”, but this card wants a different word. Try again; no penalty.':null},
-  after:(it,esc)=>vc(it)?`<p class="big-de">${esc(OPAT[vc(it)])} ${esc(it.w)}</p><p class="dcl"><em>${OC[vc(it)]}</em> · ${OEX[vc(it)]}</p>`:`<p class="big-de">${it.a?art(it.a,it.w,esc):esc(it.w)}</p>`,
-  label:it=>(it.a?it.a+' ':'')+it.w+(vc(it)?' '+OCS[vc(it)]:''),sublabel:it=>it.en,
+  after:(it,esc)=>pc(it)?`<p class="big-de">${esc(it.w)} ${PRS[pc(it)]}</p><p class="dcl"><em>${PRN[pc(it)]}</em>${pc(it)==='W'?' · Wohin? (movement) → Akkusativ; Wo? (location) → Dativ.':''}</p>`:vc(it)?`<p class="big-de">${esc(OPAT[vc(it)])} ${esc(it.w)}</p><p class="dcl"><em>${OC[vc(it)]}</em> · ${OEX[vc(it)]}</p>`:`<p class="big-de">${it.a?art(it.a,it.w,esc):esc(it.w)}</p>`,
+  label:it=>(it.a?it.a+' ':'')+it.w+(vc(it)?' '+OCS[vc(it)]:pc(it)?' '+PRS[pc(it)]:''),sublabel:it=>it.en,
   listView:{label:'Word list',render:(el,esc)=>{el.innerHTML='<h2>All words</h2><input type="search" class="dsearch" placeholder="Search German or English" aria-label="Search words"><table class="words stack"><thead><tr><th>German</th><th>English</th><th>Type</th></tr></thead><tbody></tbody></table>';
-    const q=el.querySelector('input'),tb=el.querySelector('tbody');const draw=()=>{const s=q.value.trim().toLowerCase();tb.innerHTML=VOC.filter(i=>!s||i.w.toLowerCase().includes(s)||i.en.toLowerCase().includes(s)).map(i=>`<tr><td>${i.a?art(i.a,i.w,esc):esc(i.w)}</td><td>${esc(i.en)}</td><td>${esc(i.pos)}${vc(i)?' '+OCS[vc(i)]:''}</td></tr>`).join('')};q.addEventListener('input',draw);draw()}}
+    const q=el.querySelector('input'),tb=el.querySelector('tbody');const draw=()=>{const s=q.value.trim().toLowerCase();tb.innerHTML=VOC.filter(i=>!s||i.w.toLowerCase().includes(s)||i.en.toLowerCase().includes(s)).map(i=>`<tr><td>${i.a?art(i.a,i.w,esc):esc(i.w)}</td><td>${esc(i.en)}</td><td>${esc(i.pos)}${vc(i)?' '+OCS[vc(i)]:pc(i)?' '+PRS[pc(i)]:''}</td></tr>`).join('')};q.addEventListener('input',draw);draw()}}
 });
 
 /* ---------- present tense ---------- */
