@@ -3,9 +3,11 @@
 Typed-answer drills for Latin (Psalter vocabulary from the Roman Breviary) and German.
 
 **Latin:** Vocabulary · Declensions · Adjectives · Principal parts · Conjugations · Parsing
-**Deutsch:** Vocabulary · Present tense · Verb forms · Articles & cases · Adjective endings · Verbs + prepositions · Prepositions
+**Deutsch:** Vocabulary · Present tense · Verb forms · Articles & cases · Adjective endings · Verbs + prepositions · Prepositions · Translation
 
 Every drill keeps a Missed list and resumes an unfinished round. With an account (Supabase, free), progress follows you to any device. Without one, it is saved in the browser.
+
+**Translation** gives an English sentence or paragraph (levels A2 to C1) to type in German. Your version is shown beside the accepted German versions, with differing words marked, and you mark it right or wrong yourself. An exact match to an accepted version counts as right automatically.
 
 ## Files
 
@@ -62,4 +64,4 @@ This makes confirmation and password-reset emails link back to your site.
 
 ## Changing words later
 
-All word lists are inside `index.html` as `window.PSALTER_NOUNS`, `window.PSALTER_VERBS`, `window.PSALTER_ADJS`, `window.DE_NOUNS`, `window.DE_VERBS`, `window.DE_WORDS`, `window.DE_PREPS` and `window.DE_VPREPS`. Edit the file on GitHub (pencil icon) and commit. The site updates within a minute or two.
+All word lists are inside `index.html` as `window.PSALTER_NOUNS`, `window.PSALTER_VERBS`, `window.PSALTER_ADJS`, `window.DE_NOUNS`, `window.DE_VERBS`, `window.DE_WORDS`, `window.DE_PREPS` and `window.DE_VPREPS`. Translation texts are in `window.DE_TRANS`: each row has a key (never change it), level, sentence/paragraph, topic, the English, a list of accepted German versions, and a short grammar note. Edit the file on GitHub (pencil icon) and commit. The site updates within a minute or two.
